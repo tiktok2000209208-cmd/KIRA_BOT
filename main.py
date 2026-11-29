@@ -639,7 +639,7 @@ async def handle_message(update, context):
                     f"💰 Цена: {data['price']}\n"
                     f"📅 Дата: {created}"
                 )
-                                try:
+                try:
                     for admin_id in ADMIN_IDS:
                         await context.bot.send_message(
                             chat_id=admin_id,
@@ -677,7 +677,7 @@ async def handle_message(update, context):
         await message.reply_text(
             tr(lang, "review_done"), reply_markup=menu_keyboard(lang)
         )
-                        try:
+        try:
             for admin_id in ADMIN_IDS:
                 await context.bot.send_message(
                     chat_id=admin_id,
@@ -689,10 +689,9 @@ async def handle_message(update, context):
                 )
         except Exception:
             logger.exception("Не удалось отправить отзыв админу")
-        return
+        return     
             
-
-    await message.reply_text(
+        await message.reply_text(
         tr(lang, "unknown"), reply_markup=menu_keyboard(lang)
     )
 
