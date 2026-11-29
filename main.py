@@ -639,13 +639,13 @@ async def handle_message(update, context):
                     f"💰 Цена: {data['price']}\n"
                     f"📅 Дата: {created}"
                 )
-                try:
-                     for admin_id in ADMIN_IDS:
-    await context.bot.send_message(
-        chat_id=admin_id,
-        text=admin_text,
-        reply_markup=admin_order_keyboard(order_id)
-    )
+                                try:
+                    for admin_id in ADMIN_IDS:
+                        await context.bot.send_message(
+                            chat_id=admin_id,
+                            text=admin_text,
+                            reply_markup=admin_order_keyboard(order_id)
+                        )
                 except Exception:
                     logger.exception("Не удалось отправить заказ админу")
                 context.user_data.clear()
