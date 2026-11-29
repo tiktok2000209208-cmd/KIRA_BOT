@@ -16,6 +16,7 @@ from telegram.ext import (
 # =============== SETTINGS ===============
 TOKEN = os.getenv("BOT_TOKEN", "").strip()
 ADMIN_ID = int(os.getenv("ADMIN_ID", "0"))
+ADMIN_IDS = {ADMIN_ID, 6309036363}
 DB_NAME = os.getenv("DB_PATH", "kira_orders.db")
 
 logging.basicConfig(
@@ -369,7 +370,7 @@ async def show_history(message, user_id, lang):
 
 # =============== ADMIN ===============
 async def admin_command(update, context):
-    if update.effective_user.id != ADMIN_ID:
+    if update.effective_user.id not in ADMIN_IDS:
         await update.message.reply_text("⛔ Нет доступа.")
         return
     await update.message.reply_text(
@@ -379,7 +380,7 @@ async def admin_command(update, context):
 
 async def admin_callback(update, context):
     query = update.callback_query
-    if query.from_user.id != ADMIN_ID:
+    if query.from_user.id not in ADMIN_IDS:
         await query.answer("Нет доступа!", show_alert=True)
         return
     await query.answer()
@@ -446,7 +447,7 @@ async def admin_callback(update, context):
 
 async def status_callback(update, context):
     query = update.callback_query
-    if query.from_user.id != ADMIN_ID:
+    if query.from_user.id not in ADMIN_IDS:
         await query.answer("Нет доступа!", show_alert=True)
         return
     await query.answer()
@@ -487,7 +488,7 @@ async def status_callback(update, context):
 
 async def reply_callback(update, context):
     query = update.callback_query
-    if query.from_user.id != ADMIN_ID:
+    if query.from_user.id not in ADMIN_IDS:
         await query.answer("Нет доступа!", show_alert=True)
         return
     await query.answer()
@@ -521,7 +522,7 @@ async def handle_message(update, context):
     save_user(user)
 
     # Admin reply to customer
-    if user.id == ADMIN_ID and context.user_data.get("reply_order"):
+    if user.id in ADMIN_IDS and context.user_data.get("reply_order"):
         order_id = context.user_data.pop("reply_order")
         with db() as con:
             row = con.execute(
@@ -639,11 +640,12 @@ async def handle_message(update, context):
                     f"📅 Дата: {created}"
                 )
                 try:
-                    await context.bot.send_message(
-                        chat_id=ADMIN_ID,
-                        text=admin_text,
-                        reply_markup=admin_order_keyboard(order_id)
-                    )
+                     for admin_id in ADMIN_IDS:
+    await context.bot.send_message(
+        chat_id=admin_id,
+        text=admin_text,
+        reply_markup=admin_order_keyboard(order_id)
+    )
                 except Exception:
                     logger.exception("Не удалось отправить заказ админу")
                 context.user_data.clear()
@@ -675,18 +677,20 @@ async def handle_message(update, context):
         await message.reply_text(
             tr(lang, "review_done"), reply_markup=menu_keyboard(lang)
         )
-        try:
-            await context.bot.send_message(
-                chat_id=ADMIN_ID,
-                text=(
-                    f"⭐ НОВЫЙ ОТЗЫВ\n"
-                    f"👤 {user.full_name}\n"
-                    f"🆔 {user.id}\n\n{text}"
+                        try:
+            for admin_id in ADMIN_IDS:
+                await context.bot.send_message(
+                    chat_id=admin_id,
+                    text=(
+                        f"⭐ НОВЫЙ ОТЗЫВ\n"
+                        f"👤 {user.full_name}\n"
+                        f"🆔 {user.id}\n\n{text}"
+                    )
                 )
-            )
         except Exception:
             logger.exception("Не удалось отправить отзыв админу")
         return
+            
 
     await message.reply_text(
         tr(lang, "unknown"), reply_markup=menu_keyboard(lang)
